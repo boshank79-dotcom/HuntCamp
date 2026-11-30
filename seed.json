@@ -1,0 +1,214 @@
+{
+ "stands": [
+  {
+   "id": "s01",
+   "name": "Fire Tower",
+   "num": 1,
+   "type": "Ladder stand",
+   "x": 14.79,
+   "y": 2.72
+  },
+  {
+   "id": "s02",
+   "name": "Wizard",
+   "num": 2,
+   "type": "Ladder stand",
+   "x": 17.19,
+   "y": 14.96
+  },
+  {
+   "id": "s03",
+   "name": "Under Taker",
+   "num": 3,
+   "type": "Ground blind",
+   "x": 4.99,
+   "y": 19.65
+  },
+  {
+   "id": "s04",
+   "name": "Ball Hill",
+   "num": 4,
+   "type": "Ground blind",
+   "x": 48.8,
+   "y": 20.15
+  },
+  {
+   "id": "s05",
+   "name": "Stand 5",
+   "num": 5,
+   "type": "Ground blind",
+   "x": 60.44,
+   "y": 23.98
+  },
+  {
+   "id": "s06",
+   "name": "Stand 6",
+   "num": 6,
+   "type": "Ground blind",
+   "x": 38.82,
+   "y": 25.83
+  },
+  {
+   "id": "s07",
+   "name": "Stand 7",
+   "num": 7,
+   "type": "Ladder stand",
+   "x": 52.13,
+   "y": 27.69
+  },
+  {
+   "id": "s08",
+   "name": "Palmetto",
+   "num": 8,
+   "type": "Ladder stand",
+   "x": 46.21,
+   "y": 29.67
+  },
+  {
+   "id": "s09",
+   "name": "Stand 9",
+   "num": 9,
+   "type": "Ground blind",
+   "x": 82.26,
+   "y": 33.37
+  },
+  {
+   "id": "s10",
+   "name": "Stand 10",
+   "num": 10,
+   "type": "Ground blind",
+   "x": 80.41,
+   "y": 37.82
+  },
+  {
+   "id": "s11",
+   "name": "Stand 11",
+   "num": 11,
+   "type": "Ground blind",
+   "x": 89.09,
+   "y": 43.39
+  },
+  {
+   "id": "s12",
+   "name": "Stand 12",
+   "num": 12,
+   "type": "Ladder stand",
+   "x": 86.88,
+   "y": 48.58
+  },
+  {
+   "id": "s13",
+   "name": "Stand 13",
+   "num": 13,
+   "type": "Ladder stand",
+   "x": 95.56,
+   "y": 53.52
+  },
+  {
+   "id": "s14",
+   "name": "Stand 14",
+   "num": 14,
+   "type": "Ladder stand",
+   "x": 85.03,
+   "y": 61.06
+  },
+  {
+   "id": "s15",
+   "name": "Stand 15",
+   "num": 15,
+   "type": "Ladder stand",
+   "x": 66.36,
+   "y": 67.37
+  },
+  {
+   "id": "s21",
+   "name": "Stand 21",
+   "num": 21,
+   "type": "Ground blind",
+   "x": 41.77,
+   "y": 85.29
+  },
+  {
+   "id": "s22",
+   "name": "Stand 22",
+   "num": 22,
+   "type": "Ground blind",
+   "x": 48.98,
+   "y": 85.04
+  },
+  {
+   "id": "s23",
+   "name": "Stand 23",
+   "num": 23,
+   "type": "Ladder stand",
+   "x": 64.14,
+   "y": 86.53
+  },
+  {
+   "id": "s25",
+   "name": "Stand 25",
+   "num": 25,
+   "type": "Ground blind",
+   "x": 9.24,
+   "y": 96.17
+  }
+ ],
+ "hunters": [
+  {
+   "id": "h01",
+   "name": "Hart"
+  },
+  {
+   "id": "h02",
+   "name": "Bill M"
+  },
+  {
+   "id": "h03",
+   "name": "Will M"
+  },
+  {
+   "id": "h04",
+   "name": "Billy H"
+  },
+  {
+   "id": "h05",
+   "name": "Bo"
+  },
+  {
+   "id": "h06",
+   "name": "Hog"
+  },
+  {
+   "id": "h07",
+   "name": "Mark H"
+  },
+  {
+   "id": "h08",
+   "name": "Kyle H"
+  },
+  {
+   "id": "h09",
+   "name": "Noah B"
+  },
+  {
+   "id": "h10",
+   "name": "Tony Y"
+  },
+  {
+   "id": "h11",
+   "name": "Finch"
+  },
+  {
+   "id": "h12",
+   "name": "Oxford"
+  },
+  {
+   "id": "h13",
+   "name": "Banks"
+  },
+  {
+   "id": "h14",
+   "name": "Alan L"
+  }
+ ]
+}

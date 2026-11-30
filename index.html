@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3a22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hunt Board">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<title>Hunt Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a hunt-camp field tool — quick, plain, readable in a stand at first light.
+   IDEA: the pegboard by the camp door where you hang your tag on a stand.
+   PICTURE: the property map itself, with live stand pegs (green open, blaze orange taken).
+   COLOUR and TYPE: forest green ground, bark ink, blaze orange accent; Barlow Condensed + Barlow.
+   LAYOUT: one column on phones — status strip, map, then tabs for stands, harvest, log, setup. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1ea,#111712);--card:light-dark(#ffffff,#1b241c);--ink:light-dark(#17211a,#e8eee6);--mute:light-dark(#5b6a5d,#9aab9c);--line:light-dark(#d5dccf,#2c392d);--green:#2f7d32;--greenbg:light-dark(#e3f1e1,#1e3420);--blaze:#ff6a13;--blazebg:light-dark(#fff0e6,#3a2213);--head:light-dark(#1f3a22,#0b100c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blaze);outline-offset:2px}
+header{background:var(--head);color:#f1f5ef;padding:calc(10px + env(safe-area-inset-top)) max(4vw,14px) 10px}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1100px;margin:auto}
+header h1{font-size:30px;letter-spacing:.01em}
+.me{display:flex;align-items:center;gap:8px}
+.me label{font-size:14px;opacity:.8}
+.me select{min-height:44px;border-radius:10px;border:1px solid #3d5a40;background:#16291a;color:#fff;padding:0 10px;max-width:190px}
+.stat{max-width:1100px;margin:6px auto 0;display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px}
+.stat b{font-family:"Barlow Condensed";font-size:19px;margin-right:3px}
+.stat .o b{color:#ffb07a}
+main{max-width:1100px;margin:auto;padding:12px max(3vw,10px) 90px}
+.banner{background:var(--blazebg);border:1px solid var(--blaze);border-radius:12px;padding:10px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hide{display:none!important}
+.mapbox{position:relative;background:#0d130e;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.mapscroll{overflow:auto;max-height:78vh;-webkit-overflow-scrolling:touch}
+.mapin{position:relative;width:100%;margin:auto}
+.mapin img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.zoom button{width:44px;height:44px;border-radius:10px;border:0;background:rgba(10,16,11,.82);color:#fff;font-size:22px;font-weight:600}
+.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;background:var(--green);color:#fff;font:700 13px/1 Barlow,sans-serif;display:grid;place-items:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.55);z-index:2}
+.pin::after{content:"";position:absolute;inset:-9px}
+.pin.occ{background:var(--blaze);width:34px;height:34px;z-index:4}
+.pin.sel{outline:3px solid #ffe14d;outline-offset:2px}
+.pin .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.pin .nm,.pin .who{font-size:12px;font-weight:700;line-height:1.2;padding:2px 6px;border-radius:6px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.pin.el .lbl{left:-4px;transform:none;align-items:flex-start}.pin.er .lbl{left:auto;right:-4px;transform:none;align-items:flex-end}
+.pin .nm{background:rgba(10,16,11,.85);color:#fff}
+.pin .who{background:var(--blaze);color:#1a0d04}
+.mapin.editing{cursor:crosshair}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 2px 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:160px;min-height:58px;border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--blaze)}
+section.view{display:none}section.view.on{display:block}
+h2{font-size:26px;margin:14px 2px 10px}
+.list{display:grid;gap:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center}
+.row .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700}
+.row.occ .num{background:var(--blaze)}
+.row .t{flex:1}
+.row .t b{display:block}
+.row .t small{color:var(--mute);font-size:14px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;white-space:nowrap}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff}
+.btn.out{background:var(--blaze);border-color:var(--blaze);color:#1a0d04}
+.btn.dark{background:var(--head);border-color:var(--head);color:#fff}
+.btn.warn{color:#c0392b;border-color:#c0392b55}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.tally{display:flex;gap:10px;flex-wrap:wrap}
+.tally div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.tally b{font-family:"Barlow Condensed";font-size:28px;display:block;line-height:1}
+.tally span{font-size:14px;color:var(--mute)}
+.hv .t b{display:inline}
+.empty{color:var(--mute);padding:14px 4px}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label{font-size:14px;font-weight:600;color:var(--mute)}
+.field input,.field select,.field textarea{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;width:100%}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:18px}
+.seg button.on{border-color:var(--blaze);background:var(--blazebg)}
+.prev{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:8px}
+.thumb{flex:none;width:64px;height:64px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--line)}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#login{position:fixed;inset:0;z-index:80;background:var(--head);color:#fff;display:grid;place-items:center;padding:24px}
+#login form{width:100%;max-width:320px;text-align:center}#login h1{font-size:44px}#login p{opacity:.85}
+#pinIn{width:100%;min-height:56px;border-radius:12px;border:0;text-align:center;font-size:28px;letter-spacing:.3em;margin:6px 0 12px;background:#fff;color:#111}
+.err{color:#ffb07a!important;min-height:1.5em;font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.inline{display:flex;gap:8px}
+.inline input{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px}
+.chip button{border:0;background:none;width:34px;height:34px;font-size:18px;color:var(--mute)}
+#veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:18px 18px 0 0;padding:18px max(4vw,16px) calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;max-width:620px;margin:auto;box-shadow:0 -8px 30px rgba(0,0,0,.3);animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#sheet{animation:none}}
+#sheet h3{font-size:26px;margin-bottom:4px}
+#sheet .sub{color:var(--mute);margin:0 0 14px}
+.acts{display:grid;gap:8px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--head);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-weight:600;max-width:90vw;text-align:center}
+.status{font-weight:700}.status.occ{color:var(--blaze)}.status.open{color:var(--green)}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+@media(min-width:900px){.boardgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}.boardgrid h2{margin-top:0}}
+</style>
+</head>
+<body>
+<div id="login" class="hide"><form id="loginForm"><h1>Hunt Board</h1><p>Enter the club PIN</p><input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password" maxlength="20" aria-label="PIN"><button class="btn out wide">Enter</button><p id="loginErr" class="err"></p></form></div>
+<header>
+  <div class="top">
+    <h1>Hunt Board</h1>
+    <div class="me"><label for="meSel">I am</label><select id="meSel"><option value="">Pick your name</option></select></div>
+  </div>
+  <div class="stat"><span class="o"><b id="nIn">0</b>in the woods</span><span><b id="nOpen">0</b>open</span><span><b id="nHv">0</b>harvests</span></div>
+</header>
+<main>
+  <div id="msg" class="banner hide"></div>
+  <div id="editBar" class="banner hide"><span id="editTxt">Edit mode: tap an empty spot on the map to add a stand, or tap a stand to rename, move or delete it.</span><button class="btn dark" id="editDone">Done editing</button></div>
+
+  <section class="view on" id="v-board">
+    <div class="boardgrid">
+      <div>
+        <div class="mapbox">
+          <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+          <div class="mapscroll" id="mapscroll"><div class="mapin" id="mapin"><img id="mapimg" alt="Property map with stand locations" src=""><div id="pins"></div></div></div>
+        </div>
+        <div class="legend"><span><i class="dot" style="background:var(--green)"></i>Open stand</span><span><i class="dot" style="background:var(--blaze)"></i>Hunter pinned in</span><span>Tap a stand to pin in or out</span></div>
+      </div>
+      <div>
+        <h2>Stands</h2>
+        <div class="list" id="standList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-harvest">
+    <h2>Game taken</h2>
+    <button class="btn out wide" id="newHv">Report a harvest</button>
+    <h3 style="font-size:20px;margin:16px 2px 8px">Season totals</h3>
+    <div class="tally" id="tally"></div>
+    <h3 style="font-size:20px;margin:16px 2px 8px">By hunter</h3>
+    <div class="tally" id="byHunter"></div>
+    <h3 style="font-size:20px;margin:16px 2px 8px">All harvests</h3>
+    <div class="list" id="hvList"></div>
+  </section>
+
+  <section class="view" id="v-log">
+    <h2>Activity</h2>
+    <div class="list" id="logList"></div>
+  </section>
+
+  <section class="view" id="v-setup">
+    <h2>Setup</h2>
+    <div class="card">
+      <h3 style="font-size:22px">Hunters</h3>
+      <form class="inline" id="addHunter" style="margin-top:10px"><input id="hName" placeholder="Hunter name" autocomplete="off" maxlength="40"><button class="btn go">Add</button></form>
+      <div class="chips" id="hChips"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:22px">Stands</h3>
+      <p class="note">Add, rename, move or delete stands right on the map.</p>
+      <div class="acts"><button class="btn dark" id="editStands">Edit stands on the map</button></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:22px">Board map</h3>
+      <p class="note">Upload a new map image (screenshot from your mapping app works). Stand positions stay where they are, so re-check them in edit mode afterward.</p>
+      <div class="acts"><label class="btn dark" style="display:grid;place-items:center">Replace map image<input type="file" id="mapFile" accept="image/*" class="hide"></label><button class="btn" id="mapReset">Use the original map</button></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:22px">Club PIN</h3>
+      <p class="note">The PIN hunters use to open the board. Changing it signs everyone out until they enter the new one.</p>
+      <form class="inline" id="userPinForm" style="margin-top:10px"><input id="newPin" inputmode="numeric" placeholder="New club PIN (4+ digits)" maxlength="20" autocomplete="off"><button class="btn go">Save</button></form>
+    </div>
+    <div class="card">
+      <h3 style="font-size:22px">End of day</h3>
+      <p class="note">Pins everyone out of every stand at once.</p>
+      <div class="acts"><button class="btn warn" id="clearAll">Clear all pins</button></div>
+    </div>
+  </section>
+  <p style="text-align:center;margin-top:28px"><button class="btn" id="signOut">Sign out of this phone</button></p>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button class="on" data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Board</button>
+  <button data-v="harvest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3c0 4 2 5 5 5s5-1 5-5M12 8v6M8 21l4-7 4 7"/></svg>Harvest</button>
+  <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Activity</button>
+  <button data-v="setup" id="setupTab" class="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Setup</button>
+</nav>
+
+<div id="veil" class="hide"></div>
+<div id="sheet" class="hide" role="dialog" aria-modal="true"></div>
+<div id="toast" class="hide"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={stands:[],hunters:[],checkins:{},harvests:[],log:[],mapV:0,me:'',role:'',edit:false,moveId:null,zoom:1,sel:null,loaded:false,busy:false};
+try{S.me=localStorage.getItem('hb_me')||''}catch(e){}
+try{S.zoom=+localStorage.getItem('hb_zoom')||1}catch(e){}
+const admin=()=>S.role==='admin';
+
+const fmtT=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const fmtD=ms=>new Date(ms).toLocaleDateString([],{month:'short',day:'numeric'});
+const ago=ms=>{const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<60?m+' min':Math.floor(m/60)+' hr '+(m%60)+' min'};
+const sameDay=ms=>new Date(ms).toDateString()===new Date().toDateString();
+const when=ms=>(sameDay(ms)?'Today ':fmtD(ms)+' ')+fmtT(ms);
+const hunterName=id=>(S.hunters.find(h=>h.id===id)||{}).name||'';
+const standOf=id=>S.stands.find(s=>s.id===id);
+const myStand=()=>S.me?Object.keys(S.checkins).find(k=>!S.checkins[k].guest&&S.checkins[k].hunterId===S.me):undefined;
+const who=c=>c.guest?(c.hunter&&c.hunter!=='Guest'?c.hunter+' (guest)':'Guest'+(c.host?' of '+c.host:'')):c.hunter;
+const named=s=>s.name&&!/^stand\s*\d+$/i.test(String(s.name).trim());
+const short=s=>s.num!=null&&s.num!==''?esc(String(s.num).slice(0,3)):esc((s.name||'?').slice(0,2));
+const sortedHunters=()=>[...S.hunters].sort((a,b)=>a.name.localeCompare(b.name));
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hide'),2800)}
+function msg(text){const el=$('#msg');if(!text){el.classList.add('hide');return}el.textContent=text;el.classList.remove('hide')}
+
+/* ---------- api ---------- */
+async function api(path,body,method){
+  const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+  if(r.status===401){showLogin();throw new Error('signed out')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||'Something went wrong');e.status=r.status;throw e}
+  if(j.state)apply(j.state);
+  return j;
+}
+function apply(st){
+  S.stands=st.stands;S.hunters=st.hunters;S.harvests=st.harvests;S.log=st.log;S.role=st.role;
+  S.checkins=Object.fromEntries(st.checkins.map(c=>[c.standId,c]));
+  if(st.mapV!==S.mapV){S.mapV=st.mapV;$('#mapimg').src='/map.jpg?v='+st.mapV}
+  S.loaded=true;msg('');render();
+}
+async function refresh(){if(S.busy||document.hidden||!$('#login').classList.contains('hide'))return;try{await api('state')}catch(e){if(e.message!=='signed out')msg('Can’t reach the board — check your signal. It will update when it connects.')}}
+const fail=e=>{if(e.message!=='signed out')toast(e.message||'Could not save — check your signal and try again')};
+
+/* ---------- login ---------- */
+function showLogin(){$('#login').classList.remove('hide');$('#pinIn').value='';setTimeout(()=>$('#pinIn').focus(),50)}
+$('#loginForm').onsubmit=async e=>{e.preventDefault();const pin=$('#pinIn').value.trim();if(!pin)return;$('#loginErr').textContent='';
+  try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin}),credentials:'same-origin'});const j=await r.json().catch(()=>({}));
+    if(!r.ok){$('#loginErr').textContent=j.error||'Wrong PIN';return}
+    $('#login').classList.add('hide');await api('state');toast(j.role==='admin'?'Signed in as admin':'Welcome to the board')}catch(err){$('#loginErr').textContent='Can’t reach the board — check your signal'}};
+$('#signOut').onclick=async()=>{try{await fetch('/api/logout',{method:'POST',credentials:'same-origin'})}catch(e){}S.role='';showLogin()};
+
+/* ---------- render ---------- */
+function render(){
+  const stands=[...S.stands].sort((a,b)=>(a.num??999)-(b.num??999)||String(a.name).localeCompare(b.name));
+  const occN=Object.keys(S.checkins).filter(k=>standOf(k)).length;
+  $('#nIn').textContent=occN;$('#nOpen').textContent=stands.length-occN;$('#nHv').textContent=S.harvests.length;
+  if(S.me&&!hunterName(S.me))S.me='';
+  $('#meSel').innerHTML='<option value="">Pick your name</option>'+sortedHunters().map(h=>`<option value="${esc(h.id)}"${h.id===S.me?' selected':''}>${esc(h.name)}</option>`).join('');
+  $('#mapin').style.width=(S.zoom*100)+'%';
+  $('#mapin').classList.toggle('editing',S.edit);
+  $('#pins').innerHTML=stands.map(s=>{const c=S.checkins[s.id];return `<button class="pin${c?' occ':''}${+s.x<14?' el':+s.x>86?' er':''}${S.sel===s.id||S.moveId===s.id?' sel':''}" data-id="${esc(s.id)}" style="left:${+s.x}%;top:${+s.y}%" aria-label="${esc(s.name)}${c?', '+esc(who(c)):', open'}">${short(s)}${named(s)||c?`<span class="lbl">${named(s)?`<span class="nm">${esc(s.name)}</span>`:''}${c?`<span class="who">${esc(who(c))}</span>`:''}</span>`:''}</button>`}).join('');
+  $('#standList').innerHTML=stands.length?stands.map(s=>{const c=S.checkins[s.id];return `<div class="row${c?' occ':''}"><span class="num">${short(s)}</span><div class="t"><b>${esc(s.name)}</b><small>${c?`${esc(who(c))}${c.guest&&c.host&&c.hunter!=='Guest'?' · with '+esc(c.host):''} · in since ${fmtT(c.at)} (${ago(c.at)})`:esc(s.type||'Open')}</small></div>${c?`<button class="btn out" data-out="${esc(s.id)}">Pin out</button>`:`<button class="btn go" data-in="${esc(s.id)}">Pin in</button>`}</div>`}).join(''):`<p class="empty">${S.loaded?(admin()?'No stands yet. Open Setup → Edit stands on the map to add them.':'No stands set up yet.'):'Loading the board…'}</p>`;
+  renderHarvest();renderLog();renderSetup();
+}
+function renderHarvest(){
+  const hv=S.harvests;
+  const by=k=>hv.reduce((m,h)=>(m[h[k]||'Other']=(m[h[k]||'Other']||0)+1,m),{});
+  $('#tally').innerHTML=hv.length?Object.entries(by('species')).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><b>${v}</b><span>${esc(k)}</span></div>`).join(''):'<p class="empty">Nothing logged yet this season.</p>';
+  $('#byHunter').innerHTML=Object.entries(by('hunter')).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><b>${v}</b><span>${esc(k)}</span></div>`).join('');
+  $('#hvList').innerHTML=hv.map(h=>{const pts=h.pointsL!=null&&h.pointsR!=null?`${(+h.pointsL)+(+h.pointsR)} pts (${+h.pointsL}L / ${+h.pointsR}R)`:'';const bits=[pts,h.weight?h.weight+' lb':''].filter(Boolean).map(esc).join(' · ');
+    return `<div class="row hv">${h.photo?`<button class="thumb" data-photo="${esc(h.id)}" aria-label="View photo"><img src="/api/photo/${encodeURIComponent(h.id)}" alt="" loading="lazy"></button>`:''}<div class="t"><b>${esc(h.species)}</b> — ${esc(h.hunter)}<br><small>${when(h.at)}${h.stand?' · '+esc(h.stand):''}${bits?' · '+bits:''}</small>${h.notes?`<br><small>${esc(h.notes)}</small>`:''}</div>${admin()?`<button class="btn warn" data-delhv="${esc(h.id)}" aria-label="Delete harvest">✕</button>`:''}</div>`}).join('');
+}
+function renderLog(){
+  $('#logList').innerHTML=S.log.length?S.log.map(l=>`<div class="row"><span class="num" style="background:${l.type==='in'?'var(--blaze)':l.type==='harvest'?'#7a4b1d':'var(--green)'}">${l.type==='in'?'IN':l.type==='harvest'?'HV':'OUT'}</span><div class="t"><b>${esc(l.hunter)}</b><small>${l.type==='in'?'Pinned in':l.type==='harvest'?'Reported a harvest':'Pinned out'}${l.stand?' · '+esc(l.stand):''} · ${when(l.at)}</small></div></div>`).join(''):'<p class="empty">No activity yet.</p>';
+}
+function renderSetup(){
+  $('#setupTab').classList.toggle('hide',!admin());
+  if(!admin()&&$('#v-setup').classList.contains('on'))$('#tabs button[data-v=board]').click();
+  $('#hChips').innerHTML=sortedHunters().map(h=>`<span class="chip">${esc(h.name)}<button data-delh="${esc(h.id)}" aria-label="Remove ${esc(h.name)}">×</button></span>`).join('')||'<span class="note">No hunters yet — add the first one above.</span>';
+}
+
+/* ---------- sheet ---------- */
+function openSheet(html){$('#sheet').innerHTML=html;$('#sheet').classList.remove('hide');$('#veil').classList.remove('hide')}
+function closeSheet(){$('#sheet').classList.add('hide');$('#veil').classList.add('hide');S.sel=null;render()}
+$('#veil').onclick=closeSheet;
+function needMe(){
+  if(S.me&&hunterName(S.me))return true;
+  if(!S.hunters.length){toast(admin()?'Add hunters in Setup first':'No hunters set up yet');return false}
+  openSheet(`<h3>Who are you?</h3><p class="sub">Pick your name once — this phone remembers it.</p><div class="acts">${sortedHunters().map(h=>`<button class="btn" data-pickme="${esc(h.id)}">${esc(h.name)}</button>`).join('')}</div>`);
+  return false;
+}
+function openStand(id){
+  const s=standOf(id);if(!s)return;S.sel=id;render();
+  const c=S.checkins[id];const mine=c&&!c.guest&&c.hunterId===S.me;const cur=myStand();
+  openSheet(`<h3>${esc(s.name)}</h3><p class="sub">${esc(s.type||'')}${s.type?' · ':''}<span class="status ${c?'occ':'open'}">${c?'Taken':'Open'}</span></p>
+  ${c?`<p style="margin:0 0 12px"><b>${esc(who(c))}</b>${c.guest&&c.host&&c.hunter!=='Guest'?' (with '+esc(c.host)+')':''} pinned in at ${fmtT(c.at)} (${ago(c.at)} ago)</p>`:''}
+  <div class="acts">
+  ${!c?`<button class="btn go" data-in="${esc(id)}">${S.me&&hunterName(S.me)?'Pin in as '+esc(hunterName(S.me)):'Pin in'}</button>${cur?`<p class="note">You'll be pinned out of ${esc((standOf(cur)||{}).name)} automatically.</p>`:''}<button class="btn" data-guest="${esc(id)}">Pin in a guest</button><p class="note">Guests can be pinned in at more than one stand.</p>`:''}
+  ${c?`<button class="btn out" data-out="${esc(id)}">${mine?'Pin me out':'Pin '+esc(who(c))+' out'}</button><button class="btn dark" data-hvout="${esc(id)}">Pin out + report harvest</button>`:''}
+  <button class="btn" data-close>Close</button></div>`);
+}
+function openGuest(id){
+  const s=standOf(id);if(!s)return;
+  openSheet(`<h3>Pin in a guest</h3><p class="sub">${esc(s.name)}</p><form id="gForm">
+  <div class="field"><label for="gName">Guest name</label><input id="gName" maxlength="40" placeholder="Optional — leave blank for “Guest”" autocomplete="off"></div>
+  <div class="field"><label for="gHost">Guest of</label><select id="gHost"><option value="">No host</option>${sortedHunters().map(h=>`<option value="${esc(h.id)}"${h.id===S.me?' selected':''}>${esc(h.name)}</option>`).join('')}</select></div>
+  <div class="acts"><button class="btn go" type="submit">Pin guest in</button><button class="btn" type="button" data-close>Cancel</button></div></form>`);
+  $('#gForm').onsubmit=async e=>{e.preventDefault();
+    try{await api('guest',{standId:id,name:$('#gName').value.trim(),hostId:$('#gHost').value});closeSheet();toast('Guest pinned in at '+s.name)}catch(err){fail(err)}};
+}
+async function shrink(file,max){
+  try{const url=URL.createObjectURL(file);const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
+    const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.82)}catch(e){return null}
+}
+function openPhoto(id){const h=S.harvests.find(x=>x.id===id);if(!h||!h.photo)return;
+  openSheet(`<h3>${esc(h.species)} — ${esc(h.hunter)}</h3><p class="sub">${when(h.at)}${h.stand?' · '+esc(h.stand):''}</p><img src="/api/photo/${encodeURIComponent(h.id)}" alt="Harvest photo" style="width:100%;border-radius:12px;display:block"><div class="acts"><button class="btn" data-close>Close</button></div>`)}
+function openHarvest(standId){
+  if(!S.hunters.length){toast('Add hunters in Setup first');return}
+  const c=standId?S.checkins[standId]:null;
+  const hid=c?(c.guest?'__g':c.hunterId):S.me;const sid=standId||myStand()||'';
+  const now=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  openSheet(`<h3>Report a harvest</h3><p class="sub">Logged for the whole club to see.</p>
+  <form id="hvForm">
+  <div class="grid2"><div class="field"><label for="hvH">Hunter</label><select id="hvH" required><option value="">Choose</option><option value="__g"${hid==='__g'?' selected':''}>Guest</option>${sortedHunters().map(h=>`<option value="${esc(h.id)}"${h.id===hid?' selected':''}>${esc(h.name)}</option>`).join('')}</select></div>
+  <div class="field"><label for="hvS">Stand</label><select id="hvS" required><option value="">Choose stand</option>${[...S.stands].sort((a,b)=>(a.num??999)-(b.num??999)).map(s=>`<option value="${esc(s.id)}"${s.id===sid?' selected':''}>${esc(s.name)}</option>`).join('')}</select></div></div>
+  <div class="field${hid==='__g'?'':' hide'}" id="hvGW"><label for="hvG">Guest name</label><input id="hvG" maxlength="40" value="${c&&c.guest&&c.hunter!=='Guest'?esc(c.hunter):''}" placeholder="Optional"></div>
+  <div class="field"><label>Game</label><div class="seg" id="hvSp">${['Buck','Doe','Pig'].map(x=>`<button type="button" data-sp="${x}">${x}</button>`).join('')}</div></div>
+  <div class="field hide" id="hvWW"><label for="hvW">Weight (lb)</label><input id="hvW" type="number" inputmode="decimal" min="1" max="2000" step="any"></div>
+  <div class="grid2 hide" id="hvPW"><div class="field"><label for="hvPL">Points – left side</label><input id="hvPL" type="number" inputmode="numeric" min="0" max="30" step="1"></div><div class="field"><label for="hvPR">Points – right side</label><input id="hvPR" type="number" inputmode="numeric" min="0" max="30" step="1"></div></div>
+  <div class="field"><label>Photo (optional)</label><label class="btn" style="display:grid;place-items:center" id="hvPhB">Add a photo<input type="file" id="hvPh" accept="image/*" class="hide"></label><img id="hvPrev" class="prev hide" alt="Harvest photo preview"></div>
+  <div class="field"><label for="hvT">Date &amp; time</label><input id="hvT" type="datetime-local" value="${now}"></div>
+  <div class="field"><label for="hvN">Notes</label><textarea id="hvN" rows="2" maxlength="400" placeholder="Shot distance, where it went, tag #…"></textarea></div>
+  ${c?`<label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="hvOut" checked style="width:22px;height:22px"> Also pin ${esc(who(c))} out of ${esc((standOf(standId)||{}).name)}</label>`:''}
+  <div class="acts"><button class="btn out" type="submit">Save harvest</button><button class="btn" type="button" data-close>Cancel</button></div></form>`);
+  let sp='',photo=null;
+  $('#hvPh').onchange=async e=>{const f=e.target.files[0];if(!f)return;photo=await shrink(f,1600);if(!photo){toast('Could not read that photo');return}const pv=$('#hvPrev');pv.src=photo;pv.classList.remove('hide');$('#hvPhB').firstChild.textContent='Change photo'};
+  $('#hvSp').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;sp=b.dataset.sp;
+    $('#hvSp').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    $('#hvWW').classList.toggle('hide',sp==='Pig');$('#hvPW').classList.toggle('hide',sp!=='Buck');
+    $('#hvW').required=sp!=='Pig';$('#hvPL').required=$('#hvPR').required=sp==='Buck'};
+  $('#hvH').onchange=e=>$('#hvGW').classList.toggle('hide',e.target.value!=='__g');
+  $('#hvForm').onsubmit=async e=>{e.preventDefault();
+    const h=$('#hvH').value;if(!h){toast('Choose the hunter');return}
+    if(!sp){toast('Choose Buck, Doe or Pig');return}
+    if(!$('#hvS').value){toast('Choose the stand');return}
+    const body={hunterId:h==='__g'?'':h,guest:h==='__g',guestName:h==='__g'?$('#hvG').value.trim():'',standId:$('#hvS').value,species:sp,
+      weight:sp!=='Pig'?+$('#hvW').value:null,pointsL:sp==='Buck'?+$('#hvPL').value:null,pointsR:sp==='Buck'?+$('#hvPR').value:null,
+      notes:$('#hvN').value.trim(),at:new Date($('#hvT').value).getTime()||Date.now(),photo,pinOut:c&&$('#hvOut')?.checked?standId:''};
+    const sb=$('#hvForm button[type=submit]');sb.disabled=true;sb.textContent=photo?'Uploading photo…':'Saving…';
+    try{await api('harvest',body);closeSheet();toast('Harvest saved — congrats!')}catch(err){sb.disabled=false;sb.textContent='Save harvest';fail(err)}};
+}
+function openStandEdit(id,x,y){
+  const s=id?standOf(id):null;
+  openSheet(`<h3>${s?'Edit stand':'New stand'}</h3><p class="sub">${s?'Rename, move or delete this stand.':'Placed where you tapped.'}</p>
+  <form id="stForm"><div class="grid2"><div class="field"><label for="stNum">Number</label><input id="stNum" type="number" inputmode="numeric" value="${s?esc(s.num??''):(Math.max(0,...S.stands.map(z=>+z.num||0))+1)}"></div>
+  <div class="field"><label for="stType">Type</label><select id="stType">${['Ladder stand','Box blind','Ground blind','Climber spot','Tower','Other'].map(t=>`<option${s&&s.type===t?' selected':''}>${t}</option>`).join('')}</select></div></div>
+  <div class="field"><label for="stName">Name</label><input id="stName" maxlength="40" required value="${s?esc(s.name):''}" placeholder="e.g. Creek Bottom Ladder"></div>
+  <div class="acts"><button class="btn go" type="submit">Save stand</button>${s?`<button class="btn" type="button" id="stMove">Move it — then tap the new spot</button><button class="btn warn" type="button" id="stDel">Delete stand</button>`:''}<button class="btn" type="button" data-close>Cancel</button></div></form>`);
+  $('#stForm').onsubmit=async e=>{e.preventDefault();const name=$('#stName').value.trim();if(!name)return;
+    try{await api('stands',{id:s?s.id:'',name,num:$('#stNum').value===''?null:+$('#stNum').value,type:$('#stType').value,x:s?s.x:x,y:s?s.y:y});closeSheet();toast('Stand saved')}catch(err){fail(err)}};
+  if(s){
+    $('#stMove').onclick=()=>{S.moveId=s.id;closeSheet();$('#editTxt').textContent='Tap the new spot for '+s.name+'.'};
+    $('#stDel').onclick=async()=>{const b=$('#stDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete '+s.name;return}
+      try{await api('stands/'+encodeURIComponent(s.id),null,'DELETE');closeSheet();toast('Stand deleted')}catch(err){fail(err)}};
+  }
+}
+
+/* ---------- actions ---------- */
+async function pinIn(id){
+  if(!needMe())return;const s=standOf(id);
+  try{await api('pin-in',{standId:id,hunterId:S.me});closeSheet();toast('Pinned in at '+s.name+'. Good luck!')}catch(err){fail(err)}
+}
+async function pinOut(id){const c=S.checkins[id];if(!c)return;
+  try{await api('pin-out',{standId:id});closeSheet();toast(who(c)+' pinned out')}catch(err){fail(err)}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-close]');if(!t)return;const d=t.dataset;
+  if(d.close!==undefined)return closeSheet();
+  if(d.photo)return openPhoto(d.photo);
+  if(d.in)return pinIn(d.in);
+  if(d.guest)return openGuest(d.guest);
+  if(d.out)return pinOut(d.out);
+  if(d.hvout)return openHarvest(d.hvout);
+  if(d.pickme){S.me=d.pickme;try{localStorage.setItem('hb_me',S.me)}catch(_){}closeSheet();toast('Hi '+hunterName(S.me)+' — now tap a stand');return}
+  if(d.delh){const h=S.hunters.find(x=>x.id===d.delh);if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='✓';t.setAttribute('aria-label','Tap again to remove');return}api('hunters/'+encodeURIComponent(d.delh),null,'DELETE').then(()=>toast((h?h.name:'Hunter')+' removed')).catch(fail);return}
+  if(d.delhv){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Delete?';return}api('harvest/'+encodeURIComponent(d.delhv),null,'DELETE').catch(fail);return}
+  if(t.classList.contains('pin')){e.stopPropagation();
+    if(S.edit){if(S.moveId)return;return openStandEdit(t.dataset.id)}
+    return openStand(t.dataset.id)}
+});
+$('#mapin').addEventListener('click',async e=>{
+  if(!S.edit||e.target.closest('.pin'))return;
+  const r=$('#mapimg').getBoundingClientRect();const x=+((e.clientX-r.left)/r.width*100).toFixed(2),y=+((e.clientY-r.top)/r.height*100).toFixed(2);
+  if(x<0||y<0||x>100||y>100)return;
+  if(S.moveId){const s=standOf(S.moveId);S.moveId=null;$('#editTxt').textContent='Edit mode: tap an empty spot on the map to add a stand, or tap a stand to rename, move or delete it.';
+    if(s)try{await api('stands',{...s,x,y});toast(s.name+' moved')}catch(err){fail(err)}render();return}
+  openStandEdit(null,x,y);
+});
+$('#meSel').onchange=e=>{S.me=e.target.value;try{localStorage.setItem('hb_me',S.me)}catch(_){}};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));window.scrollTo(0,0)};
+const setZoom=z=>{const sc=$('#mapscroll');const cx=(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,cy=(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight;S.zoom=Math.min(4,Math.max(1,z));try{localStorage.setItem('hb_zoom',S.zoom)}catch(_){}$('#mapin').style.width=(S.zoom*100)+'%';sc.scrollLeft=cx*sc.scrollWidth-sc.clientWidth/2;sc.scrollTop=cy*sc.scrollHeight-sc.clientHeight/2};
+$('#zin').onclick=()=>setZoom(S.zoom+.5);$('#zout').onclick=()=>setZoom(S.zoom-.5);
+$('#newHv').onclick=()=>openHarvest(null);
+$('#addHunter').onsubmit=async e=>{e.preventDefault();const n=$('#hName').value.trim();if(!n)return;
+  if(S.hunters.some(h=>h.name.toLowerCase()===n.toLowerCase())){toast(n+' is already on the list');return}
+  try{await api('hunters',{name:n});$('#hName').value='';toast(n+' added')}catch(err){fail(err)}};
+const setEdit=on=>{S.edit=on;S.moveId=null;$('#editBar').classList.toggle('hide',!on);if(on)$('#tabs button[data-v=board]').click();render()};
+$('#editStands').onclick=()=>setEdit(true);$('#editDone').onclick=()=>setEdit(false);
+$('#clearAll').onclick=async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to pin everyone out';return}
+  b.dataset.sure='';b.textContent='Clear all pins';try{await api('clear-all',{});toast('All stands cleared')}catch(err){fail(err)}};
+$('#mapFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Uploading map…');const img=await shrink(f,2400);e.target.value='';
+  if(!img){toast('Could not read that image');return}
+  try{await api('map',{image:img});toast('Map updated — check stand positions')}catch(err){fail(err)}};
+$('#mapReset').onclick=async()=>{try{await api('map',null,'DELETE');toast('Original map restored')}catch(err){fail(err)}};
+$('#userPinForm').onsubmit=async e=>{e.preventDefault();const p=$('#newPin').value.trim();
+  if(!/^\d{4,12}$/.test(p)){toast('Use 4 to 12 digits');return}
+  try{await api('user-pin',{pin:p});$('#newPin').value='';toast('Club PIN changed to '+p)}catch(err){fail(err)}};
+
+setInterval(refresh,10000);setInterval(()=>{if(Object.keys(S.checkins).length)render()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+render();
+api('state').catch(e=>{if(e.message!=='signed out')msg('Can’t reach the board — check your signal.')});
+}
+</script>
+</body>
+</html>
