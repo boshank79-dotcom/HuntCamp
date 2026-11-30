@@ -10,4 +10,4 @@ command = "node build.mjs"
 [[d1_databases]]
 binding = "DB"
 database_name = "hunt-board"
-database_id = "PASTE-YOUR-D1-DATABASE-ID-HERE"
+database_id = "9a7c3108-5d76-47cc-9561-761610b92950"
