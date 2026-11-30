@@ -1,11 +1,6 @@
-# Only needed if you deploy with the Wrangler CLI or Cloudflare's GitHub auto-deploy.
-# If you set things up in the Cloudflare dashboard, you can ignore this file.
 name = "hunt-board"
-main = "dist/worker.js"
+main = "worker.js"
 compatibility_date = "2025-06-01"
-
-[build]
-command = "node build.mjs"
 
 [[d1_databases]]
 binding = "DB"
