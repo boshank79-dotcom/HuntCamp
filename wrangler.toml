@@ -7,4 +7,5 @@ binding = "DB"
 database_name = "hunt-camp"
 database_id = "9a7c3108-5d76-47cc-9561-761610b92950"
 
-
+[triggers]
+crons = ["*/10 * * * *"]
